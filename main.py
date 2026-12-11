@@ -28,6 +28,15 @@ def self_test() -> int:
     for needle in ("Restart required", "Edge", "default browser",
                    "Yes, now", "VPN", "printer", "meeting link"):
         assert needle in LINE, f"missing criterion marker: {needle}"
+    # Round-trip: write exactly as main() does, then re-read the file and
+    # confirm byte identity (no trailing newline, no encoding drift).
+    os.makedirs("/output", exist_ok=True)
+    with open("/output/entry.txt", "w", encoding="utf-8", newline="") as f:
+        f.write(LINE)
+    with open("/output/entry.txt", "rb") as f:
+        written = f.read()
+    assert written == data, "written entry.txt differs from LINE bytes"
+    assert not written.endswith(b"\n"), "entry.txt must not end in a newline"
     print(f"self-test OK: {len(LINE)} chars, {len(data)} UTF-8 bytes, one line")
     print(LINE)
     return 0
